@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProteinBindDB - Comprehensive Protein Binding Database</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #5f6368;
+            --accent: #34a853;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #202124;
+            background-color: #fff;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 0.8rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--secondary);
+            margin: 0 0.5rem;
+            transition: color 0.2s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .search-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .search-options {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .search-option-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #dadce0;
+            background: white;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+            color: var(--secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .search-option-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .search-option-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .example-chip {
+            display: inline-flex;
+            align-items: center;
+            background: #e8f0fe;
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            border-radius: 16px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 0.5rem;
+        }
+        
+        .example-chip:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: var(--primary-dark);
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: var(--primary);
+        }
+        
+        .feature-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            background: #e8f0fe;
+            color: var(--primary);
+        }
+        
+        .stats-section {
+            background: var(--light-bg);
+            padding: 4rem 0;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+        
+        .footer {
+            background: #202124;
+            color: white;
+            padding: 3rem 0 1.5rem;
+        }
+        
+        .footer-links a {
+            color: #9aa0a6;
+            text-decoration: none;
+            margin-right: 1.5rem;
+            transition: color 0.2s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            border-radius: 8px;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .form-control {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-dna me-2"></i>ProteinBindDB
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="search.php">Browse</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Documentation</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Tools</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Download</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Cite</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <a href="#" class="btn btn-outline-primary me-2">Login</a>
+                    <a href="#" class="btn btn-primary">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mx-auto text-center">
+                    <div class="hero-content">
+                        <h1 class="display-4 fw-bold mb-4">ProteinBindDB</h1>
+                        <p class="lead mb-5">A comprehensive database of protein structures, binding sites, ligands, and interaction data for structural biology and drug discovery research.</p>
+                        
+                        <div class="search-card">
+                            <h3 class="h4 mb-4 text-dark">Search the Database</h3>
+                            
+                            <form action="search.php" method="GET" id="searchForm">
+                                <div class="search-options">
+                                    <button type="button" class="search-option-btn active" data-type="pdb_id">
+                                        <i class="fas fa-cube me-1"></i> PDB ID
+                                    </button>
+                                    <button type="button" class="search-option-btn" data-type="uniprot_id">
+                                        <i class="fas fa-database me-1"></i> UniProt ID
+                                    </button>
+                                    <button type="button" class="search-option-btn" data-type="ec_number">
+                                        <i class="fas fa-flask me-1"></i> EC Number
+                                    </button>
+                                    <button type="button" class="search-option-btn" data-type="ligand_name">
+                                        <i class="fas fa-pills me-1"></i> Ligand Name
+                                    </button>
+                                    <button type="button" class="search-option-btn" data-type="enzyme_name">
+                                        <i class="fas fa-atom me-1"></i> Enzyme Name
+                                    </button>
+                                </div>
+
+                                <div class="input-group mb-3">
+                                    <input type="text" name="search_term" class="form-control" 
+                                           placeholder="Enter PDB ID, UniProt ID, EC number, ligand name, or enzyme name..." required>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-2"></i> Search
+                                    </button>
+                                </div>
+                                <input type="hidden" name="search_type" id="searchType" value="pdb_id">
+                                
+                                <div class="example-searches mt-3">
+                                    <div class="text-muted small mb-2">Try searching for:</div>
+                                    <div class="example-chip" data-search="1c64" data-type="pdb_id">
+                                        <i class="fas fa-cube me-1"></i> PDB: 1c64
+                                    </div>
+                                    <div class="example-chip" data-search="P00720" data-type="uniprot_id">
+                                        <i class="fas fa-database me-1"></i> UniProt: P00720
+                                    </div>
+                                    <div class="example-chip" data-search="3.2.1.17" data-type="ec_number">
+                                        <i class="fas fa-flask me-1"></i> EC: 3.2.1.17
+                                    </div>
+                                    <div class="example-chip" data-search="HEM" data-type="ligand_name">
+                                        <i class="fas fa-pills me-1"></i> Ligand: HEM
+                                    </div>
+                                    <div class="example-chip" data-search="lysozyme" data-type="enzyme_name">
+                                        <i class="fas fa-atom me-1"></i> Enzyme: Lysozyme
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stat-card">
+                        <div class="stat-number">12,458</div>
+                        <div class="stat-label">Protein Structures</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stat-card">
+                        <div class="stat-number">8,742</div>
+                        <div class="stat-label">Unique Ligands</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stat-card">
+                        <div class="stat-number">245,189</div>
+                        <div class="stat-label">Binding Sites</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stat-card">
+                        <div class="stat-number">1,284</div>
+                        <div class="stat-label">EC Numbers</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="section-title">Database Features</h2>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-cube fa-2x"></i>
+                            </div>
+                            <h4 class="card-title">Protein Structures</h4>
+                            <p class="card-text">Comprehensive collection of PDB structures with detailed binding site information, chain data, and interaction residues from the final database table.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-pills fa-2x"></i>
+                            </div>
+                            <h4 class="card-title">Ligand Data</h4>
+                            <p class="card-text">Detailed information on ligands including names, InChI keys, ligand nature, and binding interactions with proteins from comprehensive analysis.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-flask fa-2x"></i>
+                            </div>
+                            <h4 class="card-title">Enzyme Information</h4>
+                            <p class="card-text">Complete enzyme data with EC numbers, systematic names, substrates, activators, inhibitors, and kinetic values from curated database.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Additions Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="section-title">Recent Database Additions</h2>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-primary fs-6">1C64</span>
+                                <small class="text-muted">Added recently</small>
+                            </div>
+                            <h5 class="card-title">Lysozyme</h5>
+                            <p class="card-text">EC 3.2.1.17 with BME and CL ligands. Features 8 binding partners and detailed interaction data.</p>
+                            <a href="search.php?search_type=pdb_id&search_term=1c64" class="btn btn-sm btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-primary fs-6">101M</span>
+                                <small class="text-muted">Added recently</small>
+                            </div>
+                            <h5 class="card-title">Myoglobin</h5>
+                            <p class="card-text">EC 1.11.1 with HEM, SO4, and NBN ligands. Comprehensive binding site analysis available.</p>
+                            <a href="search.php?search_type=pdb_id&search_term=101m" class="btn btn-sm btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="search.php" class="btn btn-primary">
+                    <i class="fas fa-database me-2"></i> Browse All Entries
+                </a>
+            </div>
+        </div>
+    </section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <h5 class="mb-3 text-white"><i class="fas fa-dna me-2"></i>ProteinBindDB</h5>
+                <p class="text-light">A comprehensive database of protein binding sites, ligands, and interaction data for structural biology and drug discovery research.</p>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4">
+                <h6 class="mb-3 text-white">Database</h6>
+                <div class="footer-links d-flex flex-column">
+                    <a href="search.php">Browse</a>
+                    <a href="#">Search</a>
+                    <a href="#">Download</a>
+                    <a href="#">Submit Data</a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4">
+                <h6 class="mb-3 text-white">Documentation</h6>
+                <div class="footer-links d-flex flex-column">
+                    <a href="#">User Guide</a>
+                    <a href="#">API</a>
+                    <a href="#">Tutorials</a>
+                    <a href="#">FAQ</a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4">
+                <h6 class="mb-3 text-white">About</h6>
+                <div class="footer-links d-flex flex-column">
+                    <a href="#">Team</a>
+                    <a href="#">Publications</a>
+                    <a href="#">Cite</a>
+                    <a href="#">Contact</a>
+                </div>
+            </div>
+            <div class="col-lg-2 mb-4">
+                <h6 class="mb-3 text-white">Connect</h6>
+                <div class="footer-links d-flex">
+                    <a href="#" class="me-3 text-light fs-5"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="me-3 text-light fs-5"><i class="fab fa-github"></i></a>
+                    <a href="#" class="me-3 text-light fs-5"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4" style="border-color: #5f6368;">
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="text-light mb-0">&copy; 2025 ProteinBindDB. by KHU🐝, PANDA, DEVIL, TUSHI_BRO. All rights reserved.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <div class="footer-links">
+                    <a href="#" class="text-light">Privacy Policy</a>
+                    <a href="#" class="text-light">Terms of Service</a>
+                    <a href="#" class="text-light">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Search type selection
+        document.querySelectorAll('.search-option-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.search-option-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('searchType').value = this.dataset.type;
+                
+                // Update placeholder based on search type
+                const searchInput = document.querySelector('input[name="search_term"]');
+                const placeholders = {
+                    'pdb_id': 'Enter PDB ID (e.g., 1C64, 101M)...',
+                    'uniprot_id': 'Enter UniProt ID (e.g., P00720, P02185)...',
+                    'ec_number': 'Enter EC Number (e.g., 3.2.1.17, 1.11.1)...',
+                    'ligand_name': 'Enter Ligand Name (e.g., HEM, BME, NAD+)...',
+                    'enzyme_name': 'Enter Enzyme Name (e.g., Lysozyme, Myoglobin)...'
+                };
+                searchInput.placeholder = placeholders[this.dataset.type] || 'Search...';
+            });
+        });
+
+        // Example search chips
+        document.querySelectorAll('.example-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelector('input[name="search_term"]').value = this.dataset.search;
+                document.getElementById('searchType').value = this.dataset.type;
+                
+                // Update active button
+                document.querySelectorAll('.search-option-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector(`.search-option-btn[data-type="${this.dataset.type}"]`).classList.add('active');
+                
+                // Submit the form
+                document.getElementById('searchForm').submit();
+            });
+        });
+
+        // Form submission with loading state
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            const searchTerm = document.querySelector('input[name="search_term"]').value.trim();
+            if (!searchTerm) {
+                e.preventDefault();
+                alert('Please enter a search term');
+                return;
+            }
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Searching...';
+            submitBtn.disabled = true;
+        });
+
+        // Add animation to cards on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }, index * 100);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // Observe animated elements
+            const animatedElements = document.querySelectorAll('.feature-card, .stat-card');
+            animatedElements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(element);
+            });
+        });
+    </script>
+</body>
+</html>
